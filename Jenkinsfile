@@ -22,19 +22,31 @@ pipeline {
             }
         }
 
-        stage('Deploy Application') {
-            steps {
-                sh 'docker rm -f jenkins-github-app || true'
+       
+stage('Deploy Application') {
+    steps {
+        sh '''
+            docker rm -f jenkins-github-app || true
 
-                sh 'docker run -d --name jenkins-github-app -p 8085:80 github-jenkins-app:${BUILD_NUMBER}'
-            }
-        }
+            docker run -d \
+              --name jenkins-github-app \
+              -p 8085:80 \
+              github-jenkins-app:${BUILD_NUMBER}
 
-        stage('Verify Deployment') {
-            steps {
-                sh 'docker ps'
-                echo 'Application deployment completed'
-            }
-        }
+            sleep 3
+
+            docker ps -a
+        '''
+    }
+}
+
+stage('Verify Deployment') {
+    steps {
+        sh '''
+            docker inspect -f '{{.State.Status}}' jenkins-github-app
+
+            curl -f http://localhost:8085
+        '''
+        echo 'Application deployment completed'
     }
 }
