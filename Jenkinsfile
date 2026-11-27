@@ -1,3 +1,4 @@
+
 pipeline {
 
     agent any
@@ -17,21 +18,21 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t github-jenkins-app:%BUILD_NUMBER% .'
+                sh 'docker build -t github-jenkins-app:${BUILD_NUMBER} .'
             }
         }
 
         stage('Deploy Application') {
             steps {
-                bat 'docker rm -f jenkins-github-app 2>NUL || exit /b 0'
+                sh 'docker rm -f jenkins-github-app || true'
 
-                bat 'docker run -d --name jenkins-github-app -p 8085:80 github-jenkins-app:%BUILD_NUMBER%'
+                sh 'docker run -d --name jenkins-github-app -p 8085:80 github-jenkins-app:${BUILD_NUMBER}'
             }
         }
 
         stage('Verify Deployment') {
             steps {
-                bat 'docker ps'
+                sh 'docker ps'
                 echo 'Application deployment completed'
             }
         }
